@@ -2,6 +2,23 @@
 
 All notable changes to `xeo` are documented in this file.
 
+## Unreleased
+
+### Added
+
+- Added `Catalogue.updated`, the time the catalogue content last changed.
+- Added `Instrument.family_members` and `family` as a search property.
+
+### Changed
+
+- `Catalogue.update()` saves the downloaded catalogue in the per-user cache instead of the installed `xeo/data` directory, which may be read-only and is restored on reinstall. Imports load the newest of the saved and the bundled catalogue.
+- `Instrument.family` is now the family name (for example `"OLI"` for OLI and OLI2) instead of a list of identifiers; use `Instrument.family_members` for the list.
+- SRFs are cached by the checksum recorded in the catalogue instead of the catalogue version, so corrected SRFs are downloaded again. A downloaded SRF that differs from the catalogue is returned with a warning and not cached.
+
+### Fixed
+
+- `Catalogue.search()` treats tuples and sets as lists and accepts `datetime.date` values for `start_date`; both previously returned no results.
+
 ## 0.4.0
 
 ### Added

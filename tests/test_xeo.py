@@ -59,81 +59,86 @@ def test_catalogue_uses_one_shared_instrument_collection():
     assert xeo.instruments["MSI_S2A"] is xeo.instruments.MSI_S2A
 
 
-def test_catalogue_update_reports_when_local_copy_is_current(
-    monkeypatch,
-    capsys,
-):
+def _serve_catalogue(monkeypatch, data):
+    """Make update() download ``data`` and return the captured requests."""
+
     from xeo import axioms
 
-    data = xeo.catalogue.to_dict()
-    catalogue = xeo.Catalogue(data)
     contents = json.dumps(data).encode()
-    replacements = []
     requests = []
 
     def fake_urlopen(request, timeout):
-        requests.append(
-            (request.full_url, timeout, request.get_header("User-agent"))
-        )
+        requests.append((request.full_url, timeout, request.get_header("User-agent")))
         return BytesIO(contents)
 
-    monkeypatch.setattr(
-        axioms,
-        "urlopen",
-        fake_urlopen,
-    )
-    monkeypatch.setattr(
-        axioms,
-        "_replace_JSON",
-        lambda downloaded: replacements.append(downloaded),
-    )
-
-    catalogue.update()
-
-    assert capsys.readouterr().out == (
-        f"The catalogue is already updated (version {data['version']}).\n"
-    )
-    assert replacements == []
-    assert requests == [(axioms.CATALOGUE_URL, 30, "xeo")]
+    monkeypatch.setattr(axioms, "urlopen", fake_urlopen)
+    return contents, requests
 
 
-def test_catalogue_update_replaces_file_and_refreshes_shared_objects(
-    monkeypatch,
-    capsys,
+def _newer(data, **changes):
+    updated = deepcopy(data)
+    updated["updated"] = "2999-01-01T00:00:00Z"
+    updated.update(changes)
+    return updated
+
+
+def test_catalogue_update_reports_when_local_copy_is_current(
+    monkeypatch, tmp_path, capsys
 ):
     from xeo import axioms
 
+    monkeypatch.setenv("XEO_CACHE_DIR", str(tmp_path))
+    data = xeo.catalogue.to_dict()
+    _, requests = _serve_catalogue(monkeypatch, data)
+
+    xeo.Catalogue(data).update()
+
+    assert "already up to date" in capsys.readouterr().out
+    assert requests == [(axioms.CATALOGUE_URL, 30, "xeo")]
+    assert not (tmp_path / "catalogue.json").exists()
+
+
+def test_catalogue_update_ignores_an_older_remote_catalogue(monkeypatch, tmp_path):
+    monkeypatch.setenv("XEO_CACHE_DIR", str(tmp_path))
+    data = xeo.catalogue.to_dict()
+    older = deepcopy(data)
+    older["updated"] = "2000-01-01T00:00:00Z"
+    older["instruments"]["MSI_S2A"]["name"] = "Old MSI"
+    _serve_catalogue(monkeypatch, older)
+    catalogue = xeo.Catalogue(data)
+
+    catalogue.update()
+
+    assert catalogue.instruments.MSI_S2A.name == data["instruments"]["MSI_S2A"]["name"]
+    assert not (tmp_path / "catalogue.json").exists()
+
+
+def test_catalogue_update_saves_to_the_user_cache_and_refreshes_objects(
+    monkeypatch, tmp_path, capsys
+):
+    from xeo import utils
+
+    monkeypatch.setenv("XEO_CACHE_DIR", str(tmp_path))
     data = xeo.catalogue.to_dict()
     catalogue = xeo.Catalogue(data)
     instruments = catalogue.instruments
     msi = instruments.MSI_S2A
-    updated = deepcopy(data)
-    updated["version"] = "9.9.9"
+    updated = _newer(data, version="9.9.9")
     updated["instruments"]["MSI_S2A"]["name"] = "Updated MSI"
-    contents = json.dumps(updated).encode()
-    replacements = []
-
-    monkeypatch.setattr(
-        axioms,
-        "urlopen",
-        lambda request, timeout: BytesIO(contents),
-    )
-    monkeypatch.setattr(
-        axioms,
-        "_replace_JSON",
-        lambda downloaded: replacements.append(downloaded),
-    )
+    contents, _ = _serve_catalogue(monkeypatch, updated)
 
     catalogue.update()
 
-    assert replacements == [contents]
+    assert (tmp_path / "catalogue.json").read_bytes() == contents
+    assert not list(tmp_path.glob("*.tmp"))
     assert catalogue.version == "9.9.9"
+    assert catalogue.updated == updated["updated"]
     assert catalogue.instruments is instruments
     assert catalogue.instruments.MSI_S2A is msi
     assert msi.name == "Updated MSI"
-    assert capsys.readouterr().out == (
-        "The catalogue has been updated to version 9.9.9.\n"
-    )
+    assert "has been updated" in capsys.readouterr().out
+    # The next import loads the saved catalogue.
+    assert utils._load_catalogue()["version"] == "9.9.9"
 
 
 def test_catalogue_update_rejects_invalid_downloads(monkeypatch):
@@ -141,11 +146,7 @@ def test_catalogue_update_rejects_invalid_downloads(monkeypatch):
 
     catalogue = xeo.Catalogue(xeo.catalogue.to_dict())
     original = catalogue.to_dict()
-    monkeypatch.setattr(
-        axioms,
-        "urlopen",
-        lambda request, timeout: BytesIO(b"not json"),
-    )
+    monkeypatch.setattr(axioms, "urlopen", lambda request, timeout: BytesIO(b"no"))
 
     with pytest.raises(RuntimeError, match="downloaded catalogue is invalid"):
         catalogue.update()
@@ -153,51 +154,50 @@ def test_catalogue_update_rejects_invalid_downloads(monkeypatch):
     assert catalogue.data == original
 
 
-def test_catalogue_update_does_not_refresh_memory_when_file_write_fails(
-    monkeypatch,
-):
+def test_catalogue_update_does_not_refresh_memory_when_saving_fails(monkeypatch):
     from xeo import axioms
 
     data = xeo.catalogue.to_dict()
     catalogue = xeo.Catalogue(data)
-    updated = deepcopy(data)
-    updated["version"] = "9.9.9"
-    contents = json.dumps(updated).encode()
-    monkeypatch.setattr(
-        axioms,
-        "urlopen",
-        lambda request, timeout: BytesIO(contents),
-    )
+    _serve_catalogue(monkeypatch, _newer(data, version="9.9.9"))
 
     def fail_write(contents):
         raise PermissionError("read-only")
 
-    monkeypatch.setattr(axioms, "_replace_JSON", fail_write)
+    monkeypatch.setattr(axioms, "_write_user_catalogue", fail_write)
 
-    with pytest.raises(RuntimeError, match="xeo/data directory is writable"):
+    with pytest.raises(RuntimeError, match="XEO_CACHE_DIR"):
         catalogue.update()
 
     assert catalogue.version == data["version"]
 
 
-def test_replace_json_atomically_writes_exact_downloaded_bytes(
-    monkeypatch,
-    tmp_path,
+@pytest.mark.parametrize(
+    ("saved_updated", "uses_saved"),
+    [("2999-01-01T00:00:00Z", True), ("2000-01-01T00:00:00Z", False)],
+)
+def test_import_loads_the_newest_catalogue(
+    monkeypatch, tmp_path, saved_updated, uses_saved
 ):
+    # A newer xeo release must not be overridden by an older download.
     from xeo import utils
 
-    destination = tmp_path / "catalogue.json"
-    destination.write_bytes(b"old")
-    monkeypatch.setattr(
-        utils,
-        "_catalogue_path",
-        lambda file="catalogue.json": destination,
-    )
+    monkeypatch.setenv("XEO_CACHE_DIR", str(tmp_path))
+    saved = xeo.catalogue.to_dict()
+    saved["updated"] = saved_updated
+    saved["version"] = "saved"
+    (tmp_path / "catalogue.json").write_text(json.dumps(saved), encoding="utf-8")
 
-    utils._replace_JSON(b'{"version":"new"}')
+    assert (utils._load_catalogue()["version"] == "saved") is uses_saved
 
-    assert destination.read_bytes() == b'{"version":"new"}'
-    assert not list(tmp_path.glob("*.tmp"))
+
+def test_import_ignores_a_corrupt_saved_catalogue(monkeypatch, tmp_path):
+    from xeo import utils
+
+    monkeypatch.setenv("XEO_CACHE_DIR", str(tmp_path))
+    (tmp_path / "catalogue.json").write_text("{broken", encoding="utf-8")
+
+    assert utils._load_catalogue() == xeo.catalogue.to_dict()
 
 
 def test_catalogue_search_returns_an_instruments_collection():
@@ -576,3 +576,11 @@ def test_catalogue_is_packaged_under_xeo():
     catalogue_path = files("xeo.data") / "catalogue.json"
 
     assert catalogue_path.is_file()
+
+
+def test_family_groups_versions_with_different_acronyms():
+    oli = xeo.instruments.OLI_L8
+
+    assert oli.family == "OLI"
+    assert "OLI2_L9" in oli.family_members
+    assert set(xeo.catalogue.search(family="OLI")) == {"OLI_L8", "OLI2_L9"}

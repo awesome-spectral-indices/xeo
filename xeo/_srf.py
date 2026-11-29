@@ -12,10 +12,11 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 import pandas as pd
-from platformdirs import user_cache_path
+
+from .utils import CACHE_ENVIRONMENT_VARIABLE as _CACHE_ENVIRONMENT_VARIABLE
+from .utils import _cache_root
 
 
-_CACHE_ENVIRONMENT_VARIABLE = "XEO_CACHE_DIR"
 _DOWNLOAD_TIMEOUT_SECONDS = 30
 
 
@@ -25,15 +26,6 @@ def _safe_path_component(value: str, label: str) -> str:
     if not value or value in {".", ".."} or Path(value).name != value:
         raise ValueError(f"invalid {label}: {value!r}")
     return value
-
-
-def _cache_root() -> Path:
-    """Return the configurable per-user cache root."""
-
-    configured = os.environ.get(_CACHE_ENVIRONMENT_VARIABLE)
-    if configured:
-        return Path(configured).expanduser()
-    return user_cache_path("xeo")
 
 
 def _srf_cache_path(

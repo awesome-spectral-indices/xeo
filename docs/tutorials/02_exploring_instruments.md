@@ -48,14 +48,15 @@ for name, extension in instrument.extensions.items():
 
 ## Relationships
 
-`family` contains related instruments with the same name or acronym. `platform_companions` contains other instruments carried by the same platform. Both fields store instrument identifiers that can be resolved through `xeo.instruments`.
+`family` is the instrument family, such as `"OLI"` for both OLI and OLI2; it defaults to the acronym. `family_members` lists the other instruments of the same family and `platform_companions` the other instruments carried by the same platform. Both lists store instrument identifiers that can be resolved through `xeo.instruments`.
 
 
 ```python
-family = [xeo.instruments[item] for item in instrument.family]
+family_members = [xeo.instruments[item] for item in instrument.family_members]
 companions = [xeo.instruments[item] for item in instrument.platform_companions]
 
-print("Family:", family)
+print("Family:", instrument.family)
+print("Family members:", family_members)
 print("Platform companions:", companions)
 ```
 

@@ -5,6 +5,8 @@ import tempfile
 from importlib.resources import files
 from pathlib import Path
 
+from platformdirs import user_cache_path
+
 
 CATALOGUE_URL = (
     "https://github.com/awesome-spectral-indices/"
@@ -48,34 +50,58 @@ def _validate_catalogue_json(contents: bytes) -> dict:
     return catalogue
 
 
-def _catalogue_path(file="catalogue.json") -> Path:
-    """Return the filesystem path of a bundled catalogue file."""
-
-    return Path(files("xeo.data") / file)
+CACHE_ENVIRONMENT_VARIABLE = "XEO_CACHE_DIR"
 
 
-def _load_JSON(file="catalogue.json"):
-    """Loads the specified JSON file from the data folder.
+def _cache_root() -> Path:
+    """Return the configurable per-user cache root."""
 
-    Parameters
-    ----------
-    file : str
-        File name.
+    configured = os.environ.get(CACHE_ENVIRONMENT_VARIABLE)
+    if configured:
+        return Path(configured).expanduser()
+    return user_cache_path("xeo")
 
-    Returns
-    -------
-    object
-        JSON file.
+
+def _bundled_catalogue_path() -> Path:
+    """Return the path of the catalogue shipped with the package."""
+
+    return Path(files("xeo.data") / "catalogue.json")
+
+
+def _user_catalogue_path() -> Path:
+    """Return the path of the catalogue downloaded by ``Catalogue.update()``."""
+
+    return _cache_root() / "catalogue.json"
+
+
+def _is_newer(candidate: dict, reference: dict) -> bool:
+    """Whether ``candidate`` changed after ``reference``.
+
+    Catalogues record their last change in ``updated`` (UTC ISO 8601), which
+    compares correctly as text. Catalogues without it count as oldest.
     """
-    data_file = _catalogue_path(file)
-    with data_file.open("r", encoding="utf-8") as f:
-        return json.load(f)
+
+    return str(candidate.get("updated") or "") > str(reference.get("updated") or "")
 
 
-def _replace_JSON(contents: bytes, file="catalogue.json") -> None:
-    """Atomically replace a bundled catalogue file with validated bytes."""
+def _load_catalogue() -> dict:
+    """Load the newest of the bundled and the downloaded catalogue."""
 
-    destination = _catalogue_path(file)
+    with _bundled_catalogue_path().open("r", encoding="utf-8") as handle:
+        bundled = json.load(handle)
+
+    try:
+        downloaded = _validate_catalogue_json(_user_catalogue_path().read_bytes())
+    except (OSError, ValueError):
+        return bundled
+    return downloaded if _is_newer(downloaded, bundled) else bundled
+
+
+def _write_user_catalogue(contents: bytes) -> Path:
+    """Atomically write validated catalogue bytes to the per-user cache."""
+
+    destination = _user_catalogue_path()
+    destination.parent.mkdir(parents=True, exist_ok=True)
     temporary_path: Path | None = None
 
     try:
@@ -93,6 +119,7 @@ def _replace_JSON(contents: bytes, file="catalogue.json") -> None:
 
         os.replace(temporary_path, destination)
         temporary_path = None
+        return destination
     finally:
         if temporary_path is not None:
             temporary_path.unlink(missing_ok=True)

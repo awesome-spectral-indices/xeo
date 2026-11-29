@@ -2,11 +2,11 @@
 
 # 09 — Updating the catalogue
 
-Each `xeo` release includes a local snapshot of the Awesome Earth Observation Instruments catalogue. `Catalogue.update()` compares that snapshot with the current catalogue on GitHub and replaces the local JSON file only when the contents differ.
+Each `xeo` release includes a local snapshot of the Awesome Earth Observation Instruments catalogue. `Catalogue.update()` downloads the current catalogue from GitHub and uses it when it changed after the local one, as recorded in `xeo.catalogue.updated`.
 
 ## Before updating
 
-Updating requires an internet connection and write access to the installed `xeo/data` directory. It changes the catalogue used by the current Python environment, but it does not change the installed `xeo` package version.
+Updating requires an internet connection. The downloaded catalogue is saved in the per-user cache directory (or in `XEO_CACHE_DIR` when set), not in the installed package. Later imports load the newest of the saved and the bundled catalogue, so upgrading `xeo` is never overridden by an older download. Updating does not change the installed `xeo` package version.
 
 
 ```python
@@ -14,12 +14,13 @@ import xeo
 
 print(f"xeo version: {xeo.__version__}")
 print(f"Catalogue version before update: {xeo.catalogue.version}")
+print(f"Catalogue last changed: {xeo.catalogue.updated}")
 print(f"Number of instruments: {len(xeo.instruments)}")
 ```
 
 ## Download the current catalogue
 
-The method reports whether the local catalogue was already current or was replaced by a newer upstream version.
+The method reports whether the local catalogue was already up to date or was updated.
 
 
 ```python
@@ -34,6 +35,7 @@ A successful update refreshes the catalogue and shared instrument collection imm
 
 ```python
 print(f"Catalogue version after update: {xeo.catalogue.version}")
+print(f"Catalogue last changed: {xeo.catalogue.updated}")
 print(f"Number of instruments: {len(xeo.instruments)}")
 print("Shared collection preserved:", instruments is xeo.instruments)
 ```

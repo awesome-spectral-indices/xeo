@@ -46,7 +46,7 @@ True
 
 - [**search**](#xeo.Catalogue.search) – Search instruments using core metadata and spectral availability.
 - [**to_dict**](#xeo.Catalogue.to_dict) – Return an independent dictionary containing the raw catalogue.
-- [**update**](#xeo.Catalogue.update) – Replace the local catalogue with the current upstream catalogue.
+- [**update**](#xeo.Catalogue.update) – Download the current upstream catalogue when it is newer.
 
 **Attributes:**
 
@@ -55,6 +55,7 @@ True
 - [**instruments**](#xeo.Catalogue.instruments) – Instruments available in the catalogue.
 - [**link**](#xeo.Catalogue.link) – URL of the catalogue.
 - [**name**](#xeo.Catalogue.name) – Name of the catalogue.
+- [**updated**](#xeo.Catalogue.updated) – UTC time (ISO 8601) when the catalogue content last changed.
 - [**version**](#xeo.Catalogue.version) – Version of the catalogue.
 
 #### `data` {#xeo.Catalogue.data}
@@ -100,9 +101,10 @@ search(**kwargs)
 Search instruments using core metadata and spectral availability.
 
 Search values are matched exactly, except that ``start_date`` also
-accepts inclusive intervals formatted as
-``YYYY-MM-DD/YYYY-MM-DD``. Different properties are combined with AND.
-A list supplied for one property uses OR, and list-valued instrument
+accepts :class:`datetime.date` objects and inclusive intervals
+formatted as ``YYYY-MM-DD/YYYY-MM-DD``. Different properties are
+combined with AND. A list, tuple, or set supplied for one property
+uses OR, and list-valued instrument
 properties such as ``operator`` and ``platform`` match when any
 requested value is present.
 
@@ -144,18 +146,21 @@ Return an independent dictionary containing the raw catalogue.
 update()
 ```
 
-Replace the local catalogue with the current upstream catalogue.
+Download the current upstream catalogue when it is newer.
 
 The complete catalogue is downloaded from the Awesome Earth Observation
-Instruments repository. When its content differs from the local copy,
-the bundled JSON file is replaced atomically and the catalogue and
-instrument objects in the current Python session are refreshed.
+Instruments repository. When it changed after the local copy, it is
+saved in the per-user cache and the catalogue and instrument objects
+in the current Python session are refreshed. Later imports load the
+newest of the saved and the bundled catalogue, so installing a newer
+xeo release is never overridden by an older download.
 
 <details class="note" open markdown="1">
 <summary>Notes</summary>
 
-This method requires an internet connection and write access to the
-installed ``xeo/data`` directory.
+This method requires an internet connection. The catalogue is saved
+as ``catalogue.json`` in the cache directory, which can be changed
+with the ``XEO_CACHE_DIR`` environment variable.
 
 </details>
 
@@ -164,8 +169,15 @@ installed ``xeo/data`` directory.
 ```pycon
 >>> import xeo
 >>> xeo.catalogue.update()
-The catalogue is already updated (version <x.x.x>).
+The catalogue is already up to date (last changed <timestamp>).
 ```
+
+#### `updated` {#xeo.Catalogue.updated}
+```python
+updated = catalogue.get('updated')
+```
+
+UTC time (ISO 8601) when the catalogue content last changed.
 
 #### `version` {#xeo.Catalogue.version}
 ```python
@@ -215,7 +227,8 @@ Instrument(MSI_S2A: MultiSpectral Instrument)
 - [**end_date**](#xeo.Instrument.end_date) (<code>[str](#str) | None</code>) – End of instrument operation, when available.
 - [**extension_names**](#xeo.Instrument.extension_names) (<code>[list](#list)[[str](#str)]</code>) – Names of the extensions available for this instrument.
 - [**extensions**](#xeo.Instrument.extensions) (<code>[dict](#dict)[[str](#str), [Any](#typing.Any)]</code>) – Domain-specific instrument metadata extensions.
-- [**family**](#xeo.Instrument.family) (<code>[list](#list)[[str](#str)]</code>) – Identifiers of instruments in the same family. 🐈‍⬛
+- [**family**](#xeo.Instrument.family) (<code>[str](#str)</code>) – Instrument family, e.g. ``"OLI"`` for both OLI and OLI2. 🐈‍⬛
+- [**family_members**](#xeo.Instrument.family_members) (<code>[list](#list)[[str](#str)]</code>) – Identifiers of the other instruments in the same family.
 - [**has_bands**](#xeo.Instrument.has_bands) (<code>[bool](#bool)</code>) – Whether materialized spectral band definitions are available.
 - [**has_srf**](#xeo.Instrument.has_srf) (<code>[bool](#bool)</code>) – Whether a spectral response function is available.
 - [**id**](#xeo.Instrument.id) (<code>[str](#str)</code>) – Instrument identifier.
@@ -298,10 +311,17 @@ Domain-specific instrument metadata extensions.
 
 #### `family` {#xeo.Instrument.family}
 ```python
-family: list[str]
+family: str
 ```
 
-Identifiers of instruments in the same family. 🐈‍⬛
+Instrument family, e.g. ``"OLI"`` for both OLI and OLI2. 🐈‍⬛
+
+#### `family_members` {#xeo.Instrument.family_members}
+```python
+family_members: list[str]
+```
+
+Identifiers of the other instruments in the same family.
 
 #### `get_data_access` {#xeo.Instrument.get_data_access}
 ```python
@@ -417,6 +437,8 @@ Return the spectral response function as a DataFrame, when available. 🐱
 ``None`` is returned when the instrument has no spectral response
 function in the catalogue. URL-based SRFs are downloaded on first use
 and stored in a per-user cache. Later calls reuse the cached CSV.
+The cache is keyed by the checksum recorded in the catalogue, so
+corrected SRFs are downloaded again after a catalogue update.
 
 **Parameters:**
 

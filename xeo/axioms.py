@@ -9,10 +9,12 @@ from urllib.request import Request, urlopen
 from box import Box
 
 from .utils import (
+    CACHE_ENVIRONMENT_VARIABLE,
     CATALOGUE_URL,
-    _load_JSON,
-    _replace_JSON,
+    _is_newer,
+    _load_catalogue,
     _validate_catalogue_json,
+    _write_user_catalogue,
 )
 
 if TYPE_CHECKING:
@@ -51,6 +53,9 @@ class Catalogue(object):
 
         self.version = catalogue["version"]
         """Version of the catalogue."""
+
+        self.updated = catalogue.get("updated")
+        """UTC time (ISO 8601) when the catalogue content last changed."""
 
         self.link = catalogue["link"]
         """URL of the catalogue."""
@@ -102,27 +107,31 @@ class Catalogue(object):
         self.data = catalogue
         self.name = catalogue["name"]
         self.version = catalogue["version"]
+        self.updated = catalogue.get("updated")
         self.link = catalogue["link"]
         self.href = catalogue["link"]
 
     def update(self) -> None:
-        """Replace the local catalogue with the current upstream catalogue.
+        """Download the current upstream catalogue when it is newer.
 
         The complete catalogue is downloaded from the Awesome Earth Observation
-        Instruments repository. When its content differs from the local copy,
-        the bundled JSON file is replaced atomically and the catalogue and
-        instrument objects in the current Python session are refreshed.
+        Instruments repository. When it changed after the local copy, it is
+        saved in the per-user cache and the catalogue and instrument objects
+        in the current Python session are refreshed. Later imports load the
+        newest of the saved and the bundled catalogue, so installing a newer
+        xeo release is never overridden by an older download.
 
         Notes
         -----
-        This method requires an internet connection and write access to the
-        installed ``xeo/data`` directory.
+        This method requires an internet connection. The catalogue is saved
+        as ``catalogue.json`` in the cache directory, which can be changed
+        with the ``XEO_CACHE_DIR`` environment variable.
 
         Examples
         --------
         >>> import xeo
         >>> xeo.catalogue.update()  # doctest: +SKIP
-        The catalogue is already updated (version <x.x.x>).
+        The catalogue is already up to date (last changed <timestamp>).
         """
 
         request = Request(CATALOGUE_URL, headers={"User-Agent": "xeo"})
@@ -142,20 +151,26 @@ class Catalogue(object):
                 "has not been changed."
             ) from error
 
-        if downloaded == self.data:
-            print(f"The catalogue is already updated (version {self.version}).")
+        if downloaded == self.data or not _is_newer(downloaded, self.data):
+            print(
+                "The catalogue is already up to date "
+                f"(last changed {self.updated or 'unknown'})."
+            )
             return
 
         try:
-            _replace_JSON(contents)
+            _write_user_catalogue(contents)
         except OSError as error:
             raise RuntimeError(
-                "Unable to replace the local catalogue. Ensure the installed "
-                "xeo/data directory is writable."
+                "Unable to save the downloaded catalogue. Set "
+                f"{CACHE_ENVIRONMENT_VARIABLE} to a writable directory."
             ) from error
 
         self._replace_data(downloaded)
-        print(f"The catalogue has been updated to version {self.version}.")
+        print(
+            f"The catalogue has been updated (version {self.version}, "
+            f"last changed {self.updated})."
+        )
 
     def search(self, **kwargs: Any) -> Instruments:
         """Search instruments using core metadata and spectral availability.
@@ -198,6 +213,7 @@ class Catalogue(object):
             "id",
             "name",
             "acronym",
+            "family",
             "type",
             "platform_type",
             "platform",
@@ -459,10 +475,16 @@ class Instrument(object):
         return list(self.extensions)
 
     @property
-    def family(self) -> list[str]:
-        """Identifiers of instruments in the same family. 🐈‍⬛"""
+    def family(self) -> str:
+        """Instrument family, e.g. ``"OLI"`` for both OLI and OLI2. 🐈‍⬛"""
 
-        return self._data.get("family", [])
+        return self._data.get("family", self.acronym)
+
+    @property
+    def family_members(self) -> list[str]:
+        """Identifiers of the other instruments in the same family."""
+
+        return self._data.get("family_members", [])
 
     @property
     def platform_companions(self) -> list[str]:
@@ -648,7 +670,7 @@ class Instrument(object):
 def _create_catalogue() -> tuple[Catalogue, Instruments]:
     """Create the catalogue and its shared instrument collection."""
 
-    catalogue_data = _load_JSON()
+    catalogue_data = _load_catalogue()
     instrument_objects = {
         key: Instrument(value)
         for key, value in catalogue_data["instruments"].items()

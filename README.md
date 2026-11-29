@@ -123,7 +123,8 @@ Required catalogue fields are exposed as attributes. Optional and domain-specifi
 ```python
 print(msi.extension_names)
 print(msi.extensions["spectral"].keys())
-print(msi.family)
+print(msi.family)            # "MSI"; OLI and OLI2 share the family "OLI"
+print(msi.family_members)    # other instruments in the same family
 print(msi.platform_companions)
 print(msi.references)
 ```
@@ -175,7 +176,7 @@ if msi.has_srf:
     print(srf[["wavelength", "B2", "B3", "B4"]].head())
 ```
 
-SRFs are external CSV resources. The first `srf()` call downloads the file into a per-user cache organized by catalogue version; subsequent calls reuse that local file and work offline. Use `msi.srf(refresh=True)` to replace the cached file with the current resource. Set the `XEO_CACHE_DIR` environment variable when the cache should live in a custom writable location.
+SRFs are external CSV resources. The first `srf()` call downloads the file into a per-user cache keyed by the checksum recorded in the catalogue; subsequent calls reuse that local file and work offline. Use `msi.srf(refresh=True)` to replace the cached file with the current resource. Set the `XEO_CACHE_DIR` environment variable when the cache should live in a custom writable location.
 
 Both `bands()` and `srf()` return `None` when the requested data is not available. Checking `has_srf` reads catalogue metadata only and never downloads anything.
 
@@ -231,13 +232,13 @@ Treat `.data` as read-only. Use `.to_dict()` when downstream code needs to modif
 
 ## Update the local catalogue
 
-Each `xeo` release includes a catalogue snapshot. To compare it with the current catalogue on GitHub and replace the local JSON file when necessary, use:
+Each `xeo` release includes a catalogue snapshot. To download the current catalogue from GitHub when it is newer, use:
 
 ```python
 xeo.catalogue.update()
 ```
 
-The method reports whether the catalogue was already current or was updated to a new version. A successful update refreshes `xeo.catalogue` and the shared `xeo.instruments` collection immediately. It requires an internet connection and write access to the installed `xeo/data` directory.
+The method reports whether the catalogue was already up to date or was updated. A successful update refreshes `xeo.catalogue` and the shared `xeo.instruments` collection immediately and saves the catalogue in the per-user cache (`XEO_CACHE_DIR` when set). Later imports load the newest of the saved and the bundled catalogue, compared by `xeo.catalogue.updated`, so upgrading `xeo` is never overridden by an older download. It requires an internet connection.
 
 # Tutorials
 
