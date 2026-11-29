@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from datetime import date
+from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 from urllib.parse import unquote, urlparse
 from urllib.request import Request, urlopen
@@ -161,9 +161,10 @@ class Catalogue(object):
         """Search instruments using core metadata and spectral availability.
 
         Search values are matched exactly, except that ``start_date`` also
-        accepts inclusive intervals formatted as
-        ``YYYY-MM-DD/YYYY-MM-DD``. Different properties are combined with AND.
-        A list supplied for one property uses OR, and list-valued instrument
+        accepts :class:`datetime.date` objects and inclusive intervals
+        formatted as ``YYYY-MM-DD/YYYY-MM-DD``. Different properties are
+        combined with AND. A list, tuple, or set supplied for one property
+        uses OR, and list-valued instrument
         properties such as ``operator`` and ``platform`` match when any
         requested value is present.
 
@@ -222,6 +223,10 @@ class Catalogue(object):
                 raise TypeError(f"{property_name} must be a boolean")
 
         def parse_start_date_interval(value: Any) -> Any:
+            if isinstance(value, datetime):
+                value = value.date()
+            if isinstance(value, date):
+                return value.isoformat()
             if not isinstance(value, str) or "/" not in value:
                 return value
             if value.count("/") != 1:
@@ -249,7 +254,11 @@ class Catalogue(object):
             return start, end
 
         requested_values = {
-            property_name: query if isinstance(query, list) else [query]
+            property_name: (
+                list(query)
+                if isinstance(query, (list, tuple, set, frozenset))
+                else [query]
+            )
             for property_name, query in kwargs.items()
         }
         if "start_date" in requested_values:

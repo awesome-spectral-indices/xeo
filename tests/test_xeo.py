@@ -263,10 +263,20 @@ def test_catalogue_search_supports_boolean_availability_filters():
     assert set(with_bands).union(without_bands) == set(xeo.instruments)
 
 
-def test_catalogue_search_supports_lists_for_scalar_properties():
-    results = xeo.catalogue.search(id=["MSI_S2A", "OLI_L8"])
+@pytest.mark.parametrize("container", [list, tuple, set])
+def test_catalogue_search_supports_collections_for_scalar_properties(container):
+    results = xeo.catalogue.search(id=container(["MSI_S2A", "OLI_L8"]))
 
     assert list(results) == ["MSI_S2A", "OLI_L8"]
+
+
+def test_catalogue_search_accepts_date_objects():
+    from datetime import date, datetime
+
+    expected = list(xeo.catalogue.search(start_date="2002-05-04"))
+
+    assert list(xeo.catalogue.search(start_date=date(2002, 5, 4))) == expected
+    assert list(xeo.catalogue.search(start_date=datetime(2002, 5, 4, 12))) == expected
 
 
 def test_catalogue_search_supports_inclusive_start_date_intervals():
