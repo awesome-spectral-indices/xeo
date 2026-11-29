@@ -1,6 +1,7 @@
 {
     "name": "Awesome Earth Observation Instruments",
     "version": "0.4.0",
+    "updated": "2026-11-29T21:11:05Z",
     "link": "https://github.com/awesome-spectral-indices/awesome-earth-observation-instruments/raw/refs/heads/main/catalogue/catalogue.json",
     "instruments": {
         "ALTUMAL04_lte_MICASENSE": {
@@ -76,9 +77,11 @@
                     "gsd": 0.052
                 }
             },
-            "family": [
+            "family": "Altum",
+            "family_members": [
                 "ALTUMAL05_MICASENSE",
-                "ALTUMAL06_gte_MICASENSE"
+                "ALTUMAL06_gte_MICASENSE",
+                "ALTUMPT_MICASENSE"
             ],
             "platform_companions": []
         },
@@ -155,9 +158,11 @@
                     "gsd": 0.052
                 }
             },
-            "family": [
+            "family": "Altum",
+            "family_members": [
                 "ALTUMAL04_lte_MICASENSE",
-                "ALTUMAL06_gte_MICASENSE"
+                "ALTUMAL06_gte_MICASENSE",
+                "ALTUMPT_MICASENSE"
             ],
             "platform_companions": []
         },
@@ -234,9 +239,11 @@
                     "gsd": 0.0528
                 }
             },
-            "family": [
+            "family": "Altum",
+            "family_members": [
                 "ALTUMAL04_lte_MICASENSE",
-                "ALTUMAL05_MICASENSE"
+                "ALTUMAL05_MICASENSE",
+                "ALTUMPT_MICASENSE"
             ],
             "platform_companions": []
         },
@@ -244,6 +251,7 @@
             "id": "ALTUMPT_MICASENSE",
             "name": "Altum-PT",
             "acronym": "Altum-PT",
+            "family": "Altum",
             "type": "multispectral",
             "platform_type": "uav",
             "platform": [
@@ -324,7 +332,11 @@
                     "focal_length": 8
                 }
             },
-            "family": [],
+            "family_members": [
+                "ALTUMAL04_lte_MICASENSE",
+                "ALTUMAL05_MICASENSE",
+                "ALTUMAL06_gte_MICASENSE"
+            ],
             "platform_companions": []
         },
         "ASTER": {
@@ -508,7 +520,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/aster"
                 }
             },
-            "family": [],
+            "family": "ASTER",
+            "family_members": [],
             "platform_companions": [
                 "MODIS_TERRA"
             ]
@@ -1721,7 +1734,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/emit-imaging-spectrometer"
                 }
             },
-            "family": [],
+            "family": "EMIT",
+            "family_members": [],
             "platform_companions": []
         },
         "ETM_L7": {
@@ -1817,12 +1831,11 @@
                     },
                     "spectral_response_function": "https://raw.githubusercontent.com/awesome-spectral-indices/awesome-earth-observation-instruments/refs/heads/main/src/srf/ETM_L7_SRF.csv",
                     "spectral_response_function_source": {
-                        "url": "https://landsat.usgs.gov/landsat/spectral_viewer/bands/L7_ETM_RSR.xlsx",
-                        "page": "https://landsat.usgs.gov/spectral-characteristics-viewer",
-                        "notes": "B6 is taken from https://landsat.usgs.gov/landsat/spectral_viewer/bands/HANDBOOK_LandsatThermalRSRs.spectral.dat.xlsx (Landsat 7 Science Data Users Handbook). That file lists 12540 nm twice for B6 (0.149 and 0.126); the two values were averaged (0.1375)."
+                        "url": "https://web.archive.org/web/20220117222706/https://landsat.gsfc.nasa.gov/article/spectral-characterization/",
+                        "notes": "NASA Landsat Science 2017 spectral characterization files (originally under https://landsat.gsfc.nasa.gov/wp-content/uploads/2017/03/): spectral_b1-b4.dat, Band-5-RSR-cleaned.xlsx, spectral_b6.dat, Band-7-RSR-cleaned.xlsx, and spectral_b8.dat; L7 ETM+ columns. B6 wavelengths converted from micrometers to nanometers."
                     },
                     "spectral_response_function_file": "ETM_L7_SRF.csv",
-                    "spectral_response_function_sha256": "2a90eb21a47c732c8622c58e95b9458f90681245d93c89021a1296ea84aa2fba"
+                    "spectral_response_function_sha256": "fbdd6b21c863b81b355f1040b947b4d6b9937084a4807d2957d8cc4907a63767"
                 },
                 "data_access": {
                     "ee": {
@@ -1861,7 +1874,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/etm"
                 }
             },
-            "family": [],
+            "family": "ETM+",
+            "family_members": [],
             "platform_companions": []
         },
         "HRG_SPOT5": {
@@ -1945,7 +1959,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=183"
                 }
             },
-            "family": [],
+            "family": "HRG",
+            "family_members": [],
             "platform_companions": [
                 "HRS_SPOT5",
                 "VGT2_SPOT5"
@@ -2003,7 +2018,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=759"
                 }
             },
-            "family": [],
+            "family": "HRS",
+            "family_members": [],
             "platform_companions": [
                 "HRG_SPOT5",
                 "VGT2_SPOT5"
@@ -2090,7 +2106,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=26"
                 }
             },
-            "family": [],
+            "family": "HRVIR",
+            "family_members": [],
             "platform_companions": [
                 "VGT1_SPOT4"
             ]
@@ -2170,7 +2187,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=19"
                 }
             },
-            "family": [
+            "family": "HRV",
+            "family_members": [
                 "HRV_SPOT2",
                 "HRV_SPOT3"
             ],
@@ -2250,7 +2268,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=19"
                 }
             },
-            "family": [
+            "family": "HRV",
+            "family_members": [
                 "HRV_SPOT1",
                 "HRV_SPOT3"
             ],
@@ -2330,7 +2349,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=19"
                 }
             },
-            "family": [
+            "family": "HRV",
+            "family_members": [
                 "HRV_SPOT1",
                 "HRV_SPOT2"
             ],
@@ -2682,7 +2702,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/modis"
                 }
             },
-            "family": [
+            "family": "MODIS",
+            "family_members": [
                 "MODIS_TERRA"
             ],
             "platform_companions": []
@@ -3033,7 +3054,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/modis"
                 }
             },
-            "family": [
+            "family": "MODIS",
+            "family_members": [
                 "MODIS_AQUA"
             ],
             "platform_companions": [
@@ -3180,12 +3202,12 @@
                     },
                     "spectral_response_function": "https://raw.githubusercontent.com/awesome-spectral-indices/awesome-earth-observation-instruments/refs/heads/main/src/srf/MSI_S2A_SRF.csv",
                     "spectral_response_function_source": {
-                        "url": "https://sentiwiki.copernicus.eu/__attachments/a_ece6183b6698587e7ecd9804974bece3d82e39e151aa5aeca9d8fd95e1f1558c/COPE-GSEG-EOPG-TN-15-0007%20-%20Sentinel-2%20Spectral%20Response%20Functions%202024%20-%204.0.xlsx",
+                        "url": "https://sentiwiki.copernicus.eu/__attachments/a_ad595cc9fa0018a4e9eb28e1e234124a751149b5933b0b8b1f6b80612eaab586/sentinel-2-spectral-response-functions-v5.xlsx?cb=0735bcc384fde7424ba8d58a19c4a9dd",
                         "page": "https://sentiwiki.copernicus.eu/web/s2-documents",
-                        "notes": "Sentinel-2A sheet of the Sentinel-2 Spectral Response Functions document, version 4.0 (2024)."
+                        "notes": "Spectral Responses (S2A) sheet of the Sentinel-2 Spectral Response Functions document, version 5.0 (2026-08-04)."
                     },
                     "spectral_response_function_file": "MSI_S2A_SRF.csv",
-                    "spectral_response_function_sha256": "cdb1c17a672d41119850aa9041e5e725f99a4124abb81fa24ac217c0ca0ed0eb"
+                    "spectral_response_function_sha256": "8c22f1c6c847091289b401af618791deaa6ae45b8f57ee6598eb8b83919015a3"
                 },
                 "data_access": {
                     "ee": {
@@ -3250,7 +3272,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/sentinel-2-msi"
                 }
             },
-            "family": [
+            "family": "MSI",
+            "family_members": [
                 "MSI_S2B",
                 "MSI_S2C"
             ],
@@ -3396,12 +3419,12 @@
                     },
                     "spectral_response_function": "https://raw.githubusercontent.com/awesome-spectral-indices/awesome-earth-observation-instruments/refs/heads/main/src/srf/MSI_S2B_SRF.csv",
                     "spectral_response_function_source": {
-                        "url": "https://sentiwiki.copernicus.eu/__attachments/a_ece6183b6698587e7ecd9804974bece3d82e39e151aa5aeca9d8fd95e1f1558c/COPE-GSEG-EOPG-TN-15-0007%20-%20Sentinel-2%20Spectral%20Response%20Functions%202024%20-%204.0.xlsx",
+                        "url": "https://sentiwiki.copernicus.eu/__attachments/a_ad595cc9fa0018a4e9eb28e1e234124a751149b5933b0b8b1f6b80612eaab586/sentinel-2-spectral-response-functions-v5.xlsx?cb=0735bcc384fde7424ba8d58a19c4a9dd",
                         "page": "https://sentiwiki.copernicus.eu/web/s2-documents",
-                        "notes": "Sentinel-2B sheet of the Sentinel-2 Spectral Response Functions document, version 4.0 (2024)."
+                        "notes": "Spectral Responses (S2B) sheet of the Sentinel-2 Spectral Response Functions document, version 5.0 (2026-08-04)."
                     },
                     "spectral_response_function_file": "MSI_S2B_SRF.csv",
-                    "spectral_response_function_sha256": "7ff7be6627542736370e1887ce2bb74beb3fd36f6a7ea5df1a3edb1625ea8252"
+                    "spectral_response_function_sha256": "0f5a68e2c1835f9c595b689ec31fe4bd9992bb8efd1cd60153ab631f0c7be4ed"
                 },
                 "data_access": {
                     "ee": {
@@ -3465,7 +3488,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/sentinel-2-msi"
                 }
             },
-            "family": [
+            "family": "MSI",
+            "family_members": [
                 "MSI_S2A",
                 "MSI_S2C"
             ],
@@ -3611,12 +3635,12 @@
                     },
                     "spectral_response_function": "https://raw.githubusercontent.com/awesome-spectral-indices/awesome-earth-observation-instruments/refs/heads/main/src/srf/MSI_S2C_SRF.csv",
                     "spectral_response_function_source": {
-                        "url": "https://sentiwiki.copernicus.eu/__attachments/a_ece6183b6698587e7ecd9804974bece3d82e39e151aa5aeca9d8fd95e1f1558c/COPE-GSEG-EOPG-TN-15-0007%20-%20Sentinel-2%20Spectral%20Response%20Functions%202024%20-%204.0.xlsx",
+                        "url": "https://sentiwiki.copernicus.eu/__attachments/a_ad595cc9fa0018a4e9eb28e1e234124a751149b5933b0b8b1f6b80612eaab586/sentinel-2-spectral-response-functions-v5.xlsx?cb=0735bcc384fde7424ba8d58a19c4a9dd",
                         "page": "https://sentiwiki.copernicus.eu/web/s2-documents",
-                        "notes": "Sentinel-2C sheet of the Sentinel-2 Spectral Response Functions document, version 4.0 (2024)."
+                        "notes": "Spectral Responses (S2C) sheet of the Sentinel-2 Spectral Response Functions document, version 5.0 (2026-08-04)."
                     },
                     "spectral_response_function_file": "MSI_S2C_SRF.csv",
-                    "spectral_response_function_sha256": "0520faa45bfb2aa44ed4d5ca061930f7594c230ca2de35ebe5e9f7763a87519a"
+                    "spectral_response_function_sha256": "0e2bea5286e633e21fe08889f4c95f2893b21029954764779c69585efc3e32c5"
                 },
                 "data_access": {
                     "ee": {
@@ -3680,7 +3704,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/sentinel-2-msi"
                 }
             },
-            "family": [
+            "family": "MSI",
+            "family_members": [
                 "MSI_S2A",
                 "MSI_S2B"
             ],
@@ -3776,7 +3801,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/mss"
                 }
             },
-            "family": [
+            "family": "MSS",
+            "family_members": [
                 "MSS_L2",
                 "MSS_L3",
                 "MSS_L4",
@@ -3875,7 +3901,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/mss"
                 }
             },
-            "family": [
+            "family": "MSS",
+            "family_members": [
                 "MSS_L1",
                 "MSS_L3",
                 "MSS_L4",
@@ -3973,7 +4000,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/mss"
                 }
             },
-            "family": [
+            "family": "MSS",
+            "family_members": [
                 "MSS_L1",
                 "MSS_L2",
                 "MSS_L4",
@@ -4072,7 +4100,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/mss"
                 }
             },
-            "family": [
+            "family": "MSS",
+            "family_members": [
                 "MSS_L1",
                 "MSS_L2",
                 "MSS_L3",
@@ -4173,7 +4202,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/mss"
                 }
             },
-            "family": [
+            "family": "MSS",
+            "family_members": [
                 "MSS_L1",
                 "MSS_L2",
                 "MSS_L3",
@@ -4263,7 +4293,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=1765"
                 }
             },
-            "family": [
+            "family": "NAOMI",
+            "family_members": [
                 "NAOMI_SPOT7"
             ],
             "platform_companions": []
@@ -4351,7 +4382,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=1765"
                 }
             },
-            "family": [
+            "family": "NAOMI",
+            "family_members": [
                 "NAOMI_SPOT6"
             ],
             "platform_companions": []
@@ -4631,7 +4663,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/olci"
                 }
             },
-            "family": [
+            "family": "OLCI",
+            "family_members": [
                 "OLCI_S3B"
             ],
             "platform_companions": [
@@ -4913,7 +4946,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/olci"
                 }
             },
-            "family": [
+            "family": "OLCI",
+            "family_members": [
                 "OLCI_S3A"
             ],
             "platform_companions": [
@@ -4924,6 +4958,7 @@
             "id": "OLI2_L9",
             "name": "Operational Land Imager 2",
             "acronym": "OLI2",
+            "family": "OLI",
             "type": "multispectral",
             "platform_type": "satellite",
             "platform": [
@@ -5015,12 +5050,12 @@
                     },
                     "spectral_response_function": "https://raw.githubusercontent.com/awesome-spectral-indices/awesome-earth-observation-instruments/refs/heads/main/src/srf/OLI2_L9_SRF.csv",
                     "spectral_response_function_source": {
-                        "url": "https://landsat.usgs.gov/landsat/spectral_viewer/bands/L9_OLI2_RSR.xlsx",
-                        "page": "https://landsat.usgs.gov/spectral-characteristics-viewer",
-                        "notes": "Identical to the Ball BA RSR v1.0 file published by NASA."
+                        "url": "https://web.archive.org/web/20250824191802id_/https://landsat.gsfc.nasa.gov/wp-content/uploads/2024/03/L9_OLI2_Ball_BA_RSR.v2-1.xlsx",
+                        "page": "https://web.archive.org/web/20241224022549/https://landsat.gsfc.nasa.gov/satellites/landsat-9/landsat-9-instruments/oli-2-design/oli-2-relative-spectral-response/",
+                        "notes": "Ball band-average RSR v2.1 (in-band and out-of-band), one sheet per band; archived copy because the NASA page is offline."
                     },
                     "spectral_response_function_file": "OLI2_L9_SRF.csv",
-                    "spectral_response_function_sha256": "f07a1d00641d0ab22a15008d24aa3c44b27993883e40e71854479fe2047c48f7"
+                    "spectral_response_function_sha256": "d10c749413dbd3f7f16ce0052cd07e6fd586827d5efe6e9b08ff138b97280666"
                 },
                 "data_access": {
                     "ee": {
@@ -5069,7 +5104,9 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/oli"
                 }
             },
-            "family": [],
+            "family_members": [
+                "OLI_L8"
+            ],
             "platform_companions": [
                 "TIRS2_L9"
             ]
@@ -5078,6 +5115,7 @@
             "id": "OLI_L8",
             "name": "Operational Land Imager",
             "acronym": "OLI",
+            "family": "OLI",
             "type": "multispectral",
             "platform_type": "satellite",
             "platform": [
@@ -5224,7 +5262,9 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/oli"
                 }
             },
-            "family": [],
+            "family_members": [
+                "OLI2_L9"
+            ],
             "platform_companions": [
                 "TIRS_L8"
             ]
@@ -5233,6 +5273,7 @@
             "id": "REDEDGE3_MICASENSE",
             "name": "RedEdge-3",
             "acronym": "RedEdge-3",
+            "family": "RedEdge",
             "type": "multispectral",
             "platform_type": "uav",
             "platform": [
@@ -5294,13 +5335,19 @@
                     "gsd": 0.082
                 }
             },
-            "family": [],
+            "family_members": [
+                "REDEDGEMX_RX01_MICASENSE",
+                "REDEDGEMX_RX02_gte_MICASENSE",
+                "REDEDGEM_MICASENSE",
+                "REDEDGEP_MICASENSE"
+            ],
             "platform_companions": []
         },
         "REDEDGEMX_RX01_MICASENSE": {
             "id": "REDEDGEMX_RX01_MICASENSE",
             "name": "RedEdge-MX RX01 Series",
             "acronym": "RedEdge-MX",
+            "family": "RedEdge",
             "type": "multispectral",
             "platform_type": "uav",
             "platform": [
@@ -5363,8 +5410,11 @@
                     "gsd": 0.08
                 }
             },
-            "family": [
-                "REDEDGEMX_RX02_gte_MICASENSE"
+            "family_members": [
+                "REDEDGE3_MICASENSE",
+                "REDEDGEMX_RX02_gte_MICASENSE",
+                "REDEDGEM_MICASENSE",
+                "REDEDGEP_MICASENSE"
             ],
             "platform_companions": []
         },
@@ -5372,6 +5422,7 @@
             "id": "REDEDGEMX_RX02_gte_MICASENSE",
             "name": "RedEdge-MX RX02 (or greater) Series",
             "acronym": "RedEdge-MX",
+            "family": "RedEdge",
             "type": "multispectral",
             "platform_type": "uav",
             "platform": [
@@ -5434,8 +5485,11 @@
                     "gsd": 0.08
                 }
             },
-            "family": [
-                "REDEDGEMX_RX01_MICASENSE"
+            "family_members": [
+                "REDEDGE3_MICASENSE",
+                "REDEDGEMX_RX01_MICASENSE",
+                "REDEDGEM_MICASENSE",
+                "REDEDGEP_MICASENSE"
             ],
             "platform_companions": []
         },
@@ -5443,6 +5497,7 @@
             "id": "REDEDGEM_MICASENSE",
             "name": "RedEdge-M",
             "acronym": "RedEdge-M",
+            "family": "RedEdge",
             "type": "multispectral",
             "platform_type": "uav",
             "platform": [
@@ -5504,13 +5559,19 @@
                     "gsd": 0.082
                 }
             },
-            "family": [],
+            "family_members": [
+                "REDEDGE3_MICASENSE",
+                "REDEDGEMX_RX01_MICASENSE",
+                "REDEDGEMX_RX02_gte_MICASENSE",
+                "REDEDGEP_MICASENSE"
+            ],
             "platform_companions": []
         },
         "REDEDGEP_MICASENSE": {
             "id": "REDEDGEP_MICASENSE",
             "name": "RedEdge-P",
             "acronym": "RedEdge-P",
+            "family": "RedEdge",
             "type": "multispectral",
             "platform_type": "uav",
             "platform": [
@@ -5583,7 +5644,12 @@
                     "focal_length": 5.5
                 }
             },
-            "family": [],
+            "family_members": [
+                "REDEDGE3_MICASENSE",
+                "REDEDGEMX_RX01_MICASENSE",
+                "REDEDGEMX_RX02_gte_MICASENSE",
+                "REDEDGEM_MICASENSE"
+            ],
             "platform_companions": []
         },
         "SEQUOIA_MULTISPECTRAL_PARROT": {
@@ -5647,7 +5713,8 @@
                     "gsd": 0.148
                 }
             },
-            "family": [
+            "family": "Sequoia",
+            "family_members": [
                 "SEQUOIA_RGB_PARROT"
             ],
             "platform_companions": []
@@ -5681,7 +5748,8 @@
                     "gsd": 0.033
                 }
             },
-            "family": [
+            "family": "Sequoia",
+            "family_members": [
                 "SEQUOIA_MULTISPECTRAL_PARROT"
             ],
             "platform_companions": []
@@ -5883,7 +5951,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/slstr"
                 }
             },
-            "family": [
+            "family": "SLSTR",
+            "family_members": [
                 "SLSTR_S3B"
             ],
             "platform_companions": [
@@ -6087,7 +6156,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/slstr"
                 }
             },
-            "family": [
+            "family": "SLSTR",
+            "family_members": [
                 "SLSTR_S3A"
             ],
             "platform_companions": [
@@ -6171,13 +6241,15 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=1976"
                 }
             },
-            "family": [],
+            "family": "SpaceView-110",
+            "family_members": [],
             "platform_companions": []
         },
         "TIRS2_L9": {
             "id": "TIRS2_L9",
             "name": "Thermal Infrared Sensor 2",
             "acronym": "TIRS2",
+            "family": "TIRS",
             "type": "multispectral",
             "platform_type": "satellite",
             "platform": [
@@ -6276,7 +6348,9 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/tirs-2"
                 }
             },
-            "family": [],
+            "family_members": [
+                "TIRS_L8"
+            ],
             "platform_companions": [
                 "OLI2_L9"
             ]
@@ -6285,6 +6359,7 @@
             "id": "TIRS_L8",
             "name": "Thermal Infrared Sensor",
             "acronym": "TIRS",
+            "family": "TIRS",
             "type": "multispectral",
             "platform_type": "satellite",
             "platform": [
@@ -6384,7 +6459,9 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/tirs"
                 }
             },
-            "family": [],
+            "family_members": [
+                "TIRS2_L9"
+            ],
             "platform_companions": [
                 "OLI_L8"
             ]
@@ -6473,12 +6550,11 @@
                     },
                     "spectral_response_function": "https://raw.githubusercontent.com/awesome-spectral-indices/awesome-earth-observation-instruments/refs/heads/main/src/srf/TM_L4_SRF.csv",
                     "spectral_response_function_source": {
-                        "url": "https://landsat.usgs.gov/landsat/spectral_viewer/bands/L4_TM_RSR.xlsx",
-                        "page": "https://landsat.usgs.gov/spectral-characteristics-viewer",
-                        "notes": "B6 is taken from https://landsat.usgs.gov/landsat/spectral_viewer/bands/HANDBOOK_LandsatThermalRSRs.spectral.dat.xlsx, with its duplicated 12540 nm row removed (identical values). B5 is taken from the L4 column of the Landsat 7 Science Data Users Handbook (https://web.archive.org/web/2011/http://landsathandbook.gsfc.nasa.gov/data_files/spectral_b5.dat), because the B5 values in the USGS file are shifted by one sample."
+                        "url": "https://web.archive.org/web/20220117222706/https://landsat.gsfc.nasa.gov/article/spectral-characterization/",
+                        "notes": "NASA Landsat Science 2017 spectral characterization files (originally under https://landsat.gsfc.nasa.gov/wp-content/uploads/2017/03/): spectral_b1-b4.dat, Band-5-RSR-cleaned.xlsx, spectral_b6.dat, Band-7-RSR-cleaned.xlsx; L4 TM columns. B6 wavelengths converted from micrometers to nanometers; B6 lists 12890 nm twice with identical values, kept once."
                     },
                     "spectral_response_function_file": "TM_L4_SRF.csv",
-                    "spectral_response_function_sha256": "a8f57cf3129a0fc75dc821fa2313b6bf96a49aed654e47ee471bf4051162dd2f"
+                    "spectral_response_function_sha256": "186d851e0426056d020c4c09cd38a69ee49a0904869ae7f620d53ba76502e56c"
                 },
                 "data_access": {
                     "ee": {
@@ -6517,7 +6593,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/thematic-mapper"
                 }
             },
-            "family": [
+            "family": "TM",
+            "family_members": [
                 "TM_L5"
             ],
             "platform_companions": [
@@ -6608,12 +6685,11 @@
                     },
                     "spectral_response_function": "https://raw.githubusercontent.com/awesome-spectral-indices/awesome-earth-observation-instruments/refs/heads/main/src/srf/TM_L5_SRF.csv",
                     "spectral_response_function_source": {
-                        "url": "https://landsat.usgs.gov/landsat/spectral_viewer/bands/L5_TM_RSR.xlsx",
-                        "page": "https://landsat.usgs.gov/spectral-characteristics-viewer",
-                        "notes": "B6 is taken from https://landsat.usgs.gov/landsat/spectral_viewer/bands/HANDBOOK_LandsatThermalRSRs.spectral.dat.xlsx, with its duplicated 12540 nm row removed (identical values)."
+                        "url": "https://web.archive.org/web/20220117222706/https://landsat.gsfc.nasa.gov/article/spectral-characterization/",
+                        "notes": "NASA Landsat Science 2017 spectral characterization files (originally under https://landsat.gsfc.nasa.gov/wp-content/uploads/2017/03/): spectral_b1-b4.dat, Band-5-RSR-cleaned.xlsx, spectral_b6.dat, Band-7-RSR-cleaned.xlsx; L5 TM columns. B6 wavelengths converted from micrometers to nanometers; B6 lists 12890 nm twice (0.006 and 0.005), averaged to 0.0055."
                     },
                     "spectral_response_function_file": "TM_L5_SRF.csv",
-                    "spectral_response_function_sha256": "427ac24c317f54aef22f24bf64cb3d04102fa337e1f13b91517574a0928b423a"
+                    "spectral_response_function_sha256": "8537ca50aafc9a76e500dba75c818291c76c76bd89fae33993f282936180e186"
                 },
                 "data_access": {
                     "ee": {
@@ -6652,7 +6728,8 @@
                     "earthdata": "https://www.earthdata.nasa.gov/data/instruments/thematic-mapper"
                 }
             },
-            "family": [
+            "family": "TM",
+            "family_members": [
                 "TM_L4"
             ],
             "platform_companions": [
@@ -6663,6 +6740,7 @@
             "id": "VGT1_SPOT4",
             "name": "Vegetation",
             "acronym": "VGT-1",
+            "family": "VGT",
             "type": "multispectral",
             "platform_type": "satellite",
             "platform": [
@@ -6733,7 +6811,7 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=404"
                 }
             },
-            "family": [
+            "family_members": [
                 "VGT2_SPOT5",
                 "VGT3_PROBAV"
             ],
@@ -6745,6 +6823,7 @@
             "id": "VGT2_SPOT5",
             "name": "Vegetation",
             "acronym": "VGT-2",
+            "family": "VGT",
             "type": "multispectral",
             "platform_type": "satellite",
             "platform": [
@@ -6815,7 +6894,7 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=404"
                 }
             },
-            "family": [
+            "family_members": [
                 "VGT1_SPOT4",
                 "VGT3_PROBAV"
             ],
@@ -6828,6 +6907,7 @@
             "id": "VGT3_PROBAV",
             "name": "Vegetation",
             "acronym": "VGT-3",
+            "family": "VGT",
             "type": "multispectral",
             "platform_type": "satellite",
             "platform": [
@@ -6922,7 +7002,7 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=1664"
                 }
             },
-            "family": [
+            "family_members": [
                 "VGT1_SPOT4",
                 "VGT2_SPOT5"
             ],
@@ -7034,7 +7114,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=1766"
                 }
             },
-            "family": [
+            "family": "WV110",
+            "family_members": [
                 "WV110_WV3"
             ],
             "platform_companions": []
@@ -7270,7 +7351,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=1977"
                 }
             },
-            "family": [
+            "family": "WV110",
+            "family_members": [
                 "WV110_WV2"
             ],
             "platform_companions": []
@@ -7324,7 +7406,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=1969"
                 }
             },
-            "family": [],
+            "family": "WV60",
+            "family_members": [],
             "platform_companions": []
         },
         "WVL1": {
@@ -7434,7 +7517,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=1984"
                 }
             },
-            "family": [
+            "family": "WVL",
+            "family_members": [
                 "WVL2",
                 "WVL3",
                 "WVL4",
@@ -7550,7 +7634,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=1984"
                 }
             },
-            "family": [
+            "family": "WVL",
+            "family_members": [
                 "WVL1",
                 "WVL3",
                 "WVL4",
@@ -7666,7 +7751,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=1984"
                 }
             },
-            "family": [
+            "family": "WVL",
+            "family_members": [
                 "WVL1",
                 "WVL2",
                 "WVL4",
@@ -7782,7 +7868,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=1984"
                 }
             },
-            "family": [
+            "family": "WVL",
+            "family_members": [
                 "WVL1",
                 "WVL2",
                 "WVL3",
@@ -7898,7 +7985,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=1984"
                 }
             },
-            "family": [
+            "family": "WVL",
+            "family_members": [
                 "WVL1",
                 "WVL2",
                 "WVL3",
@@ -8014,7 +8102,8 @@
                     "ceos": "https://database.eohandbook.com/database/instrumentsummary.aspx?instrumentID=1984"
                 }
             },
-            "family": [
+            "family": "WVL",
+            "family_members": [
                 "WVL1",
                 "WVL2",
                 "WVL3",
