@@ -24,6 +24,20 @@ jobs:
             https://raw.githubusercontent.com/awesome-spectral-indices/awesome-earth-observation-instruments/main/catalogue/catalogue.json \
             --output xeo/data/catalogue.json
 
+      # Commits pushed with GITHUB_TOKEN do not trigger the tests workflow,
+      # so test the new catalogue before pushing it.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+
+      - name: Run tests
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ".[plot]" pytest
+          python -m pytest tests
+
       - name: Commit and push changes
         run: |
           git config --local user.email "action@github.com"
