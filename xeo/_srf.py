@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import shutil
 import tempfile
+import warnings
 from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
@@ -38,13 +40,26 @@ def _srf_cache_path(
     catalogue_version: str,
     instrument_id: str,
     filename: str,
+    sha256: str | None = None,
 ) -> Path:
-    """Return the cache path for one instrument SRF."""
+    """Return the cache path for one instrument SRF.
 
-    version = _safe_path_component(catalogue_version, "catalogue version")
+    SRFs are cached by content when the catalogue provides a checksum, so a
+    corrected CSV is downloaded again even if the catalogue version did not
+    change. Older catalogues without checksums fall back to the version.
+    """
+
     instrument = _safe_path_component(instrument_id, "instrument id")
     safe_filename = _safe_path_component(filename, "SRF filename")
-    return _cache_root() / "srf" / version / instrument / safe_filename
+    if sha256 is not None:
+        key = _safe_path_component(sha256, "SRF checksum")
+    else:
+        key = _safe_path_component(catalogue_version, "catalogue version")
+    return _cache_root() / "srf" / key / instrument / safe_filename
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _read_srf(
@@ -75,8 +90,13 @@ def _download_srf(
     url: str,
     destination: Path,
     expected_bands: list[str] | None,
+    sha256: str | None,
 ) -> pd.DataFrame:
-    """Download, validate, and atomically cache an SRF CSV."""
+    """Download, validate, and atomically cache an SRF CSV.
+
+    When the downloaded file does not match the catalogue checksum, it is
+    returned with a warning but not cached.
+    """
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary_path: Path | None = None
@@ -95,6 +115,16 @@ def _download_srf(
                 shutil.copyfileobj(response, temporary)
 
         frame = _read_srf(temporary_path, expected_bands)
+        if sha256 is not None and _sha256(temporary_path) != sha256:
+            warnings.warn(
+                f"The SRF at {url} differs from the version referenced by the "
+                "local catalogue. It was used but not cached. Run "
+                "xeo.catalogue.update() to get the current catalogue.",
+                UserWarning,
+                stacklevel=4,
+            )
+            return frame
+
         os.replace(temporary_path, destination)
         temporary_path = None
         return frame
@@ -110,6 +140,7 @@ def load_srf(
     catalogue_version: str,
     instrument_id: str,
     expected_bands: list[str] | None,
+    sha256: str | None = None,
     refresh: bool = False,
 ) -> pd.DataFrame:
     """Return an SRF from the cache, downloading it when necessary."""
@@ -122,15 +153,18 @@ def load_srf(
         catalogue_version,
         instrument_id,
         filename,
+        sha256,
     )
     if cache_path.is_file() and not refresh:
         try:
+            if sha256 is not None and _sha256(cache_path) != sha256:
+                raise ValueError("cached SRF checksum mismatch")
             return _read_srf(cache_path, expected_bands)
         except (OSError, UnicodeError, ValueError):
             cache_path.unlink(missing_ok=True)
 
     try:
-        return _download_srf(url, cache_path, expected_bands)
+        return _download_srf(url, cache_path, expected_bands, sha256)
     except Exception as error:
         raise RuntimeError(
             f"Unable to download the SRF for {instrument_id} from {url}. "

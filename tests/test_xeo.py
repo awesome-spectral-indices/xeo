@@ -1,3 +1,4 @@
+import hashlib
 import json
 from copy import deepcopy
 from importlib.resources import files
@@ -30,6 +31,12 @@ def mock_srf_download(monkeypatch, tmp_path):
 
     monkeypatch.setenv("XEO_CACHE_DIR", str(tmp_path))
     monkeypatch.setattr(_srf, "urlopen", fake_urlopen)
+    # Make the synthetic CSV the version referenced by the catalogue.
+    monkeypatch.setitem(
+        instrument.extensions["spectral"],
+        "spectral_response_function_sha256",
+        hashlib.sha256(payload).hexdigest(),
+    )
     return calls, fake_urlopen
 
 
@@ -410,10 +417,12 @@ def test_srf_downloads_once_and_reuses_the_cache(
     pd.testing.assert_frame_equal(cached, srf)
     assert len(calls) == 1
 
+    spectral = instrument.extensions["spectral"]
     cache_path = _srf._srf_cache_path(
         xeo.catalogue.version,
         instrument.id,
-        instrument.extensions["spectral"]["spectral_response_function_file"],
+        spectral["spectral_response_function_file"],
+        spectral["spectral_response_function_sha256"],
     )
     assert cache_path.is_file()
 
@@ -430,6 +439,27 @@ def test_srf_downloads_once_and_reuses_the_cache(
     monkeypatch.setattr(_srf, "urlopen", fake_urlopen)
     refreshed = instrument.srf(refresh=True)
     pd.testing.assert_frame_equal(refreshed, srf)
+    assert len(calls) == 2
+
+
+def test_srf_that_differs_from_the_catalogue_warns_and_is_not_cached(
+    monkeypatch,
+    mock_srf_download,
+):
+    instrument = xeo.instruments.MSI_S2A
+    calls, _ = mock_srf_download
+    monkeypatch.setitem(
+        instrument.extensions["spectral"],
+        "spectral_response_function_sha256",
+        "0" * 64,
+    )
+
+    with pytest.warns(UserWarning, match="xeo.catalogue.update"):
+        first = instrument.srf()
+    with pytest.warns(UserWarning):
+        instrument.srf()
+
+    assert "wavelength" in first.columns
     assert len(calls) == 2
 
 

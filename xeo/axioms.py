@@ -582,6 +582,8 @@ class Instrument(object):
         ``None`` is returned when the instrument has no spectral response
         function in the catalogue. URL-based SRFs are downloaded on first use
         and stored in a per-user cache. Later calls reuse the cached CSV.
+        The cache is keyed by the checksum recorded in the catalogue, so
+        corrected SRFs are downloaded again after a catalogue update.
 
         Parameters
         ----------
@@ -614,6 +616,7 @@ class Instrument(object):
             catalogue_version=catalogue.version,
             instrument_id=self.id,
             expected_bands=expected_bands,
+            sha256=spectral.get("spectral_response_function_sha256"),
             refresh=refresh,
         )
 
