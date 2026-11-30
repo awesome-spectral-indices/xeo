@@ -146,7 +146,7 @@ results = xeo.catalogue.search(
 print(list(results))
 ```
 
-Use `has_bands` and `has_srf` to filter by spectral-data availability. For `start_date`, an inclusive `YYYY-MM-DD/YYYY-MM-DD` interval avoids requiring an exact date:
+Use `has_bands` and `has_srf` to filter by spectral-data availability, and `has_radar` to find radar instruments. For `start_date`, an inclusive `YYYY-MM-DD/YYYY-MM-DD` interval avoids requiring an exact date:
 
 ```python
 launched = xeo.catalogue.search(
@@ -179,6 +179,20 @@ if msi.has_srf:
 SRFs are external CSV resources. The first `srf()` call downloads the file into a per-user cache keyed by the checksum recorded in the catalogue; subsequent calls reuse that local file and work offline. Use `msi.srf(refresh=True)` to replace the cached file with the current resource. Set the `XEO_CACHE_DIR` environment variable when the cache should live in a custom writable location.
 
 Both `bands()` and `srf()` return `None` when the requested data is not available. Checking `has_srf` reads catalogue metadata only and never downloads anything.
+
+## Load radar characteristics
+
+For radar instruments, `frequencies()` and `radar_modes()` return DataFrames indexed by frequency and acquisition mode identifiers:
+
+```python
+s1 = xeo.instruments.CSAR_S1C
+
+if s1.has_radar:
+    print(s1.frequencies())
+    print(s1.radar_modes()[["name", "swath_width", "resolution_range", "resolution_azimuth"]])
+```
+
+Center frequencies are expressed in GHz, bandwidths in MHz, swath widths in kilometres, resolutions in metres, and incidence angles in degrees. Nested mode properties are flattened into `resolution_range`, `resolution_azimuth`, `incidence_angle_min`, and `incidence_angle_max`. Both methods return `None` for instruments without radar data, and `xeo.catalogue.search(has_radar=True)` lists the radar instruments.
 
 ## Plot bands and spectral response functions
 

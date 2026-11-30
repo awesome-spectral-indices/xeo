@@ -584,3 +584,44 @@ def test_family_groups_versions_with_different_acronyms():
     assert oli.family == "OLI"
     assert "OLI2_L9" in oli.family_members
     assert set(xeo.catalogue.search(family="OLI")) == {"OLI_L8", "OLI2_L9"}
+
+
+def test_radar_availability_filter():
+    with_radar = xeo.catalogue.search(has_radar=True)
+    without_radar = xeo.catalogue.search(has_radar=False)
+
+    assert "CSAR_S1C" in with_radar
+    assert "MSI_S2A" in without_radar
+    assert set(with_radar).union(without_radar) == set(xeo.instruments)
+    assert all(instrument.has_radar for instrument in with_radar.values())
+
+
+def test_frequencies_returns_an_indexed_dataframe():
+    frequencies = xeo.instruments.CSAR_S1C.frequencies()
+
+    assert frequencies.index.name == "frequency"
+    assert frequencies.loc["C", "center_frequency"] == 5.405
+    assert frequencies.loc["C", "polarizations"] == ["HH", "HV", "VH", "VV"]
+
+
+def test_radar_modes_flattens_resolution_and_incidence_angles():
+    modes = xeo.instruments.CSAR_S1C.radar_modes()
+
+    assert modes.index.name == "mode"
+    assert list(modes.index) == ["SM", "IW", "EW", "WV"]
+    assert modes.loc["IW", "resolution_range"] == 5
+    assert modes.loc["IW", "resolution_azimuth"] == 20
+    assert modes.loc["IW", "sub_swaths"] == 3
+    assert pd.isna(modes.loc["SM", "sub_swaths"])
+    # Wave mode alternates between two incidence ranges: the overall span is used.
+    assert modes.loc["WV", "incidence_angle_min"] == 21.6
+    assert modes.loc["WV", "incidence_angle_max"] == 38.0
+    assert modes.loc["WV", "polarizations"] == [["HH"], ["VV"]]
+
+
+def test_radar_methods_return_none_without_radar_data():
+    instrument = xeo.instruments.MSI_S2A
+
+    assert not instrument.has_radar
+    assert instrument.frequencies() is None
+    assert instrument.radar_modes() is None

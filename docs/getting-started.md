@@ -93,7 +93,21 @@ if msi.has_srf:
 
 `bands()` is indexed by band identifier. `srf()` contains a `wavelength` column and one response column per band. Either method returns `None` when its data are unavailable.
 
-SRFs are downloaded only when `srf()` or `plot_srf()` first needs them. `xeo` stores each raw CSV in a per-user cache organized by catalogue version, so later calls reuse the local file and can work offline. Use `msi.srf(refresh=True)` to fetch the current resource again, or set `XEO_CACHE_DIR` to select a custom writable cache location. Checking `has_srf` never accesses the network.
+SRFs are downloaded only when `srf()` or `plot_srf()` first needs them. `xeo` stores each raw CSV in a per-user cache keyed by the checksum recorded in the catalogue, so later calls reuse the local file and can work offline. Use `msi.srf(refresh=True)` to fetch the current resource again, or set `XEO_CACHE_DIR` to select a custom writable cache location. Checking `has_srf` never accesses the network.
+
+## Load radar characteristics
+
+For radar instruments, `frequencies()` and `radar_modes()` return DataFrames indexed by frequency and acquisition mode identifiers:
+
+```python
+s1 = xeo.instruments.CSAR_S1C
+
+if s1.has_radar:
+    print(s1.frequencies())
+    print(s1.radar_modes()[["name", "swath_width", "resolution_range", "resolution_azimuth"]])
+```
+
+Center frequencies are expressed in GHz, bandwidths in MHz, swath widths in kilometres, resolutions in metres, and incidence angles in degrees. Nested mode properties are flattened into `resolution_range`, `resolution_azimuth`, `incidence_angle_min`, and `incidence_angle_max`. Both methods return `None` for instruments without radar data, and `xeo.catalogue.search(has_radar=True)` lists the radar instruments.
 
 ## Plot bands and SRFs
 

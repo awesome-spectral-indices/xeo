@@ -186,8 +186,9 @@ class Catalogue(object):
         Parameters
         ----------
         **kwargs
-            Required instrument properties to match. ``has_srf`` and
-            ``has_bands`` are also accepted as boolean filters.
+            Required instrument properties to match. ``has_srf``,
+            ``has_bands`` and ``has_radar`` are also accepted as boolean
+            filters.
 
         Returns
         -------
@@ -225,6 +226,7 @@ class Catalogue(object):
             "references",
             "has_srf",
             "has_bands",
+            "has_radar",
         )
         invalid_properties = set(kwargs).difference(searchable_properties)
         if invalid_properties:
@@ -234,7 +236,7 @@ class Catalogue(object):
                 f"unknown search properties: {invalid}. Allowed properties: {allowed}"
             )
 
-        for property_name in ("has_srf", "has_bands"):
+        for property_name in ("has_srf", "has_bands", "has_radar"):
             if property_name in kwargs and not isinstance(kwargs[property_name], bool):
                 raise TypeError(f"{property_name} must be a boolean")
 
@@ -605,6 +607,106 @@ class Instrument(object):
 
         frame = pd.DataFrame.from_dict(bands, orient="index")
         frame.index.name = "band"
+        return frame
+
+    @property
+    def has_radar(self) -> bool:
+        """Whether radar characteristics (the radar extension) are available."""
+
+        frequencies = self.extensions.get("radar", {}).get("frequencies")
+        return isinstance(frequencies, dict) and bool(frequencies)
+
+    def frequencies(self) -> pd.DataFrame | None:
+        """Return radar frequencies as a DataFrame, when available.
+
+        The DataFrame is indexed by frequency identifier (for example ``"C"``).
+        Center frequencies are expressed in GHz and bandwidths in MHz. The
+        ``polarizations`` column lists the polarization channels available at
+        each frequency. ``None`` is returned when the instrument has no radar
+        extension.
+
+        Examples
+        --------
+        >>> import xeo
+        >>> list(xeo.instruments.CSAR_S1C.frequencies().index)
+        ['C']
+        """
+
+        frequencies = self.extensions.get("radar", {}).get("frequencies")
+        if not isinstance(frequencies, dict) or not frequencies:
+            return None
+
+        import pandas as pd
+
+        frame = pd.DataFrame.from_dict(frequencies, orient="index")
+        frame.index.name = "frequency"
+        return frame
+
+    def radar_modes(self) -> pd.DataFrame | None:
+        """Return radar acquisition modes as a DataFrame, when available.
+
+        The DataFrame is indexed by mode identifier (for example ``"IW"``).
+        Nested properties are flattened: ``resolution_range`` and
+        ``resolution_azimuth`` (m) and ``incidence_angle_min`` and
+        ``incidence_angle_max`` (degrees). Swath widths are expressed in km
+        and NESZ in dB. For modes that alternate between separate incidence
+        ranges, the columns give the overall minimum and maximum; the separate
+        ranges remain available in ``instrument.extensions["radar"]``. The
+        ``polarizations`` column lists the polarization combinations that can
+        be acquired together. ``None`` is returned when the instrument has no
+        acquisition modes.
+
+        Examples
+        --------
+        >>> import xeo
+        >>> list(xeo.instruments.CSAR_S1C.radar_modes().index)
+        ['SM', 'IW', 'EW', 'WV']
+        """
+
+        modes = self.extensions.get("radar", {}).get("modes")
+        if not isinstance(modes, dict) or not modes:
+            return None
+
+        import pandas as pd
+
+        rows = {}
+        for mode_id, mode in modes.items():
+            row = {
+                key: value
+                for key, value in mode.items()
+                if key not in ("resolution", "incidence_angle")
+            }
+            resolution = mode.get("resolution") or {}
+            for axis in ("range", "azimuth"):
+                if axis in resolution:
+                    row[f"resolution_{axis}"] = resolution[axis]
+            incidence = mode.get("incidence_angle")
+            if incidence:
+                intervals = incidence if isinstance(incidence, list) else [incidence]
+                row["incidence_angle_min"] = min(item["min"] for item in intervals)
+                row["incidence_angle_max"] = max(item["max"] for item in intervals)
+            rows[mode_id] = row
+
+        order = [
+            "name",
+            "description",
+            "frequencies",
+            "swath_width",
+            "resolution_range",
+            "resolution_azimuth",
+            "incidence_angle_min",
+            "incidence_angle_max",
+            "sub_swaths",
+            "polarizations",
+            "nesz",
+        ]
+        frame = pd.DataFrame.from_dict(rows, orient="index")
+        columns = [column for column in order if column in frame.columns]
+        columns += [column for column in frame.columns if column not in columns]
+        frame = frame[columns]
+        if "sub_swaths" in frame.columns:
+            frame["sub_swaths"] = frame["sub_swaths"].astype("Int64")
+        frame.index.name = "mode"
         return frame
 
     def srf(self, *, refresh: bool = False) -> pd.DataFrame | None:

@@ -110,8 +110,9 @@ requested value is present.
 
 **Parameters:**
 
-- ****kwargs** (<code>[Any](#typing.Any)</code>) – Required instrument properties to match. ``has_srf`` and
-``has_bands`` are also accepted as boolean filters.
+- ****kwargs** (<code>[Any](#typing.Any)</code>) – Required instrument properties to match. ``has_srf``,
+``has_bands`` and ``has_radar`` are also accepted as boolean
+filters.
 
 **Returns:**
 
@@ -213,7 +214,9 @@ Instrument(MSI_S2A: MultiSpectral Instrument)
 **Functions:**
 
 - [**bands**](#xeo.Instrument.bands) – Return spectral bands as a DataFrame, when available.
+- [**frequencies**](#xeo.Instrument.frequencies) – Return radar frequencies as a DataFrame, when available.
 - [**get_data_access**](#xeo.Instrument.get_data_access) – Return metadata for an available data access point.
+- [**radar_modes**](#xeo.Instrument.radar_modes) – Return radar acquisition modes as a DataFrame, when available.
 - [**srf**](#xeo.Instrument.srf) – Return the spectral response function as a DataFrame, when available. 🐱
 - [**to_dict**](#xeo.Instrument.to_dict) – Return an independent dictionary containing the instrument record.
 
@@ -230,6 +233,7 @@ Instrument(MSI_S2A: MultiSpectral Instrument)
 - [**family**](#xeo.Instrument.family) (<code>[str](#str)</code>) – Instrument family, e.g. ``"OLI"`` for both OLI and OLI2. 🐈‍⬛
 - [**family_members**](#xeo.Instrument.family_members) (<code>[list](#list)[[str](#str)]</code>) – Identifiers of the other instruments in the same family.
 - [**has_bands**](#xeo.Instrument.has_bands) (<code>[bool](#bool)</code>) – Whether materialized spectral band definitions are available.
+- [**has_radar**](#xeo.Instrument.has_radar) (<code>[bool](#bool)</code>) – Whether radar characteristics (the radar extension) are available.
 - [**has_srf**](#xeo.Instrument.has_srf) (<code>[bool](#bool)</code>) – Whether a spectral response function is available.
 - [**id**](#xeo.Instrument.id) (<code>[str](#str)</code>) – Instrument identifier.
 - [**name**](#xeo.Instrument.name) (<code>[str](#str)</code>) – Full instrument name.
@@ -323,6 +327,27 @@ family_members: list[str]
 
 Identifiers of the other instruments in the same family.
 
+#### `frequencies` {#xeo.Instrument.frequencies}
+```python
+frequencies()
+```
+
+Return radar frequencies as a DataFrame, when available.
+
+The DataFrame is indexed by frequency identifier (for example ``"C"``).
+Center frequencies are expressed in GHz and bandwidths in MHz. The
+``polarizations`` column lists the polarization channels available at
+each frequency. ``None`` is returned when the instrument has no radar
+extension.
+
+**Examples:**
+
+```pycon
+>>> import xeo
+>>> list(xeo.instruments.CSAR_S1C.frequencies().index)
+['C']
+```
+
 #### `get_data_access` {#xeo.Instrument.get_data_access}
 ```python
 get_data_access(provider='ee', processing_level='primary')
@@ -363,6 +388,13 @@ has_bands: bool
 ```
 
 Whether materialized spectral band definitions are available.
+
+#### `has_radar` {#xeo.Instrument.has_radar}
+```python
+has_radar: bool
+```
+
+Whether radar characteristics (the radar extension) are available.
 
 #### `has_srf` {#xeo.Instrument.has_srf}
 ```python
@@ -419,6 +451,32 @@ platform_type: str
 ```
 
 Class of platform carrying the instrument.
+
+#### `radar_modes` {#xeo.Instrument.radar_modes}
+```python
+radar_modes()
+```
+
+Return radar acquisition modes as a DataFrame, when available.
+
+The DataFrame is indexed by mode identifier (for example ``"IW"``).
+Nested properties are flattened: ``resolution_range`` and
+``resolution_azimuth`` (m) and ``incidence_angle_min`` and
+``incidence_angle_max`` (degrees). Swath widths are expressed in km
+and NESZ in dB. For modes that alternate between separate incidence
+ranges, the columns give the overall minimum and maximum; the separate
+ranges remain available in ``instrument.extensions["radar"]``. The
+``polarizations`` column lists the polarization combinations that can
+be acquired together. ``None`` is returned when the instrument has no
+acquisition modes.
+
+**Examples:**
+
+```pycon
+>>> import xeo
+>>> list(xeo.instruments.CSAR_S1C.radar_modes().index)
+['SM', 'IW', 'EW', 'WV']
+```
 
 #### `references` {#xeo.Instrument.references}
 ```python

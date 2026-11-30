@@ -8,6 +8,7 @@ All notable changes to `xeo` are documented in this file.
 
 - Added `Catalogue.updated`, the time the catalogue content last changed.
 - Added `Instrument.family_members` and `family` as a search property.
+- Added `Instrument.frequencies()` and `Instrument.radar_modes()` for radar instruments, with the `has_radar` property and search filter.
 
 ### Changed
 
